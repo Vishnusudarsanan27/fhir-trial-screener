@@ -1,0 +1,90 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: fhir-postgres
+    environment:
+      POSTGRES_DB: hapi
+      POSTGRES_USER: hapi
+      POSTGRES_PASSWORD: hapi_local_dev
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U hapi -d hapi"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - fhir-internal
+
+  hapi-fhir:
+    image: hapiproject/hapi:v7.4.0
+    container_name: hapi-fhir
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # Step 7 Hardening: NO public ports! HAPI FHIR is completely off the network
+    # and only reachable by FastAPI over the private `fhir-internal` Docker bridge.
+    environment:
+      spring.datasource.url: "jdbc:postgresql://postgres:5432/hapi"
+      spring.datasource.username: "hapi"
+      spring.datasource.password: "hapi_local_dev"
+      spring.datasource.driverClassName: "org.postgresql.Driver"
+      spring.jpa.properties.hibernate.dialect: "ca.uhn.fhir.jpa.model.dialect.HapiFhirPostgresDialect"
+      hapi.fhir.fhir_version: "R4"
+      hapi.fhir.allow_external_references: "true"
+      hapi.fhir.expunge_enabled: "true"
+      hapi.fhir.reuse_cached_search_results_millis: "-1"
+      JAVA_TOOL_OPTIONS: "-Xms512m -Xmx2g"
+    networks:
+      - fhir-internal
+
+  clamav:
+    image: clamav/clamav:stable
+    platform: linux/amd64
+    container_name: fhir-clamav
+    volumes:
+      - clamav_db:/var/lib/clamav
+    networks:
+      - fhir-internal
+
+  fastapi:
+    build:
+      context: .
+      dockerfile: api/Dockerfile
+    container_name: fhir-fastapi
+    depends_on:
+      - hapi-fhir
+      - clamav
+    # Step 7 Hardening: NO direct public port! All traffic enters through Nginx.
+    environment:
+      FHIR_BASE_URL: "http://hapi-fhir:8080/fhir"
+      CLAMAV_HOST: "clamav"
+      CLAMAV_PORT: "3310"
+      FIREBASE_AUTH_REQUIRED: "false"
+      ALLOWED_ORIGINS: "http://localhost:3000,http://127.0.0.1:3000"
+    volumes:
+      - ./data:/app/data
+      - ./reports:/app/reports
+    networks:
+      - fhir-internal
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: fhir-nginx
+    depends_on:
+      - fastapi
+    ports:
+      # Locally mapped to 8088 (on Cloud VM we bind 80:80 and 443:443 with Let's Encrypt)
+      - "127.0.0.1:8088:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    networks:
+      - fhir-internal
+
+volumes:
+  postgres_data:
+  clamav_db:
+
+networks:
+  fhir-internal:
+    driver: bridge

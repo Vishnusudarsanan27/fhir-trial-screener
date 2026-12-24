@@ -1,0 +1,23 @@
+# Production Override for Cloud Linux VM (Ubuntu)
+# Usage on your Cloud VM:
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
+
+services:
+  fastapi:
+    environment:
+      FIREBASE_AUTH_REQUIRED: "true"
+      GOOGLE_APPLICATION_CREDENTIALS: "/app/secrets/firebase-service-account.json"
+      # Replace with your real Vercel URL after Stage 4:
+      ALLOWED_ORIGINS: "${VERCEL_ORIGIN:-https://your-app.vercel.app}"
+    volumes:
+      - ./data:/app/data
+      - ./reports:/app/reports
+      - ./secrets/firebase-service-account.json:/app/secrets/firebase-service-account.json:ro
+
+  nginx:
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx/nginx.prod.conf:/etc/nginx/nginx.conf:ro
+      - /etc/letsencrypt:/etc/letsencrypt:ro

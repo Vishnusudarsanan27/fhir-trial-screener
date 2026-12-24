@@ -1,0 +1,40 @@
+{
+  "resourceType": "Measure",
+  "id": "diabetes-phase3-eligibility",
+  "url": "http://fhir-trial-screener.local/Measure/diabetes-phase3-eligibility",
+  "version": "1.0.0",
+  "name": "DiabetesPhase3Eligibility",
+  "title": "Phase 3 Type 2 Diabetes Clinical Trial Eligibility Measure",
+  "status": "active",
+  "scoring": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/measure-scoring",
+        "code": "cohort"
+      }
+    ]
+  },
+  "library": [
+    "http://fhir-trial-screener.local/Library/DiabetesPhase3Trial"
+  ],
+  "group": [
+    {
+      "population": [
+        {
+          "code": {
+            "coding": [
+              {
+                "system": "http://terminology.hl7.org/CodeSystem/measure-population",
+                "code": "initial-population"
+              }
+            ]
+          },
+          "criteria": {
+            "language": "text/cql-identifier",
+            "expression": "Eligible Cohort"
+          }
+        }
+      ]
+    }
+  ]
+}

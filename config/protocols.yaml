@@ -1,0 +1,31 @@
+# Sample Clinical Trial Protocols built from config/criteria_valuesets.yaml
+
+protocols:
+  diabetes_phase3:
+    name: "Phase 3 Type 2 Diabetes Glycemic Control Trial"
+    inclusions:
+      - age_40_75
+      - type2_diabetes
+      - hba1c_elevated
+    exclusions:
+      - chronic_kidney_disease
+      - on_insulin
+
+  hypertension_cardio:
+    name: "Hypertension & Cardiovascular Outcomes Trial"
+    inclusions:
+      - age_40_75
+      - hypertension
+      - systolic_bp_high
+    exclusions:
+      - heart_failure
+      - chronic_kidney_disease
+
+  geriatric_metabolic:
+    name: "Geriatric Metabolic & Obesity Risk Trial"
+    inclusions:
+      - age_65_plus
+      - bmi_obese
+      - hypertension
+    exclusions:
+      - chronic_kidney_disease

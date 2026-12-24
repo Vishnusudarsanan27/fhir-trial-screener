@@ -1,0 +1,166 @@
+# Reusable Clinical Trial Eligibility Criteria & Value Sets (20 Criteria)
+# Terminologies: SNOMED CT (Conditions/Procedures), LOINC (Labs/Vitals), RxNorm (Medications)
+
+criteria:
+  # --- Demographics (Patient) ---
+  age_40_75:
+    label: "Age 40-75 (Living)"
+    resource: Patient
+    type: age_range
+    min_age: 40
+    max_age: 75
+
+  age_18_65:
+    label: "Adult Age 18-65 (Living)"
+    resource: Patient
+    type: age_range
+    min_age: 18
+    max_age: 65
+
+  age_65_plus:
+    label: "Geriatric Age 65+ (Living)"
+    resource: Patient
+    type: age_range
+    min_age: 65
+    max_age: 120
+
+  # --- Diagnoses (Condition / SNOMED CT) ---
+  type2_diabetes:
+    label: "Active Type 2 Diabetes"
+    resource: Condition
+    system: "http://snomed.info/sct"
+    codes: ["44054006"]
+    clinical_status: active
+
+  hypertension:
+    label: "Active Essential Hypertension"
+    resource: Condition
+    system: "http://snomed.info/sct"
+    codes: ["59621000"]
+    clinical_status: active
+
+  chronic_kidney_disease:
+    label: "Active Chronic Kidney Disease (Stages 1-5)"
+    resource: Condition
+    system: "http://snomed.info/sct"
+    codes: ["431855005", "431856006", "431857002", "433144002", "433146000", "709044004"]
+    clinical_status: active
+
+  coronary_heart_disease:
+    label: "Active Coronary Heart Disease"
+    resource: Condition
+    system: "http://snomed.info/sct"
+    codes: ["53741008"]
+    clinical_status: active
+
+  asthma:
+    label: "Active Asthma"
+    resource: Condition
+    system: "http://snomed.info/sct"
+    codes: ["195967001", "233678006"]
+    clinical_status: active
+
+  copd:
+    label: "Active COPD / Pulmonary Emphysema"
+    resource: Condition
+    system: "http://snomed.info/sct"
+    codes: ["87433001", "185086009"]
+    clinical_status: active
+
+  heart_failure:
+    label: "Active Chronic Congestive Heart Failure"
+    resource: Condition
+    system: "http://snomed.info/sct"
+    codes: ["84114007", "88805009"]
+    clinical_status: active
+
+  # --- Labs & Vitals (Observation / LOINC — Most Recent Value) ---
+  hba1c_elevated:
+    label: "Latest HbA1c > 6.5%"
+    resource: Observation
+    system: "http://loinc.org"
+    codes: ["4548-4"]
+    operator: gt
+    value: 6.5
+    unit: "%"
+    latest_only: true
+
+  hba1c_uncontrolled:
+    label: "Latest HbA1c > 7.0%"
+    resource: Observation
+    system: "http://loinc.org"
+    codes: ["4548-4"]
+    operator: gt
+    value: 7.0
+    unit: "%"
+    latest_only: true
+
+  bmi_obese:
+    label: "Latest BMI >= 30.0 kg/m2"
+    resource: Observation
+    system: "http://loinc.org"
+    codes: ["39156-5"]
+    operator: ge
+    value: 30.0
+    unit: "kg/m2"
+    latest_only: true
+
+  egfr_impaired:
+    label: "Latest eGFR < 60 mL/min"
+    resource: Observation
+    system: "http://loinc.org"
+    codes: ["33914-3", "62238-1"]
+    operator: lt
+    value: 60.0
+    unit: "mL/min"
+    latest_only: true
+
+  systolic_bp_high:
+    label: "Latest Systolic BP >= 130 mmHg"
+    resource: Observation
+    system: "http://loinc.org"
+    codes: ["85354-9"]
+    component_code: "8480-6"
+    operator: ge
+    value: 130.0
+    unit: "mm[Hg]"
+    latest_only: true
+
+  ldl_elevated:
+    label: "Latest LDL Cholesterol >= 130 mg/dL"
+    resource: Observation
+    system: "http://loinc.org"
+    codes: ["18262-6", "2089-1"]
+    operator: ge
+    value: 130.0
+    unit: "mg/dL"
+    latest_only: true
+
+  # --- Medications (MedicationRequest / RxNorm) ---
+  on_metformin:
+    label: "Active Metformin Prescription"
+    resource: MedicationRequest
+    system: "http://www.nlm.nih.gov/research/umls/rxnorm"
+    codes: ["860975", "861004", "861007"]
+    status: active
+
+  on_insulin:
+    label: "Active Insulin Prescription"
+    resource: MedicationRequest
+    system: "http://www.nlm.nih.gov/research/umls/rxnorm"
+    codes: ["106892", "311040", "311041", "847232"]
+    status: active
+
+  on_statin:
+    label: "Active Statin Prescription"
+    resource: MedicationRequest
+    system: "http://www.nlm.nih.gov/research/umls/rxnorm"
+    codes: ["312961", "617312", "617314", "859749"]
+    status: active
+
+  # --- Procedures (Procedure / SNOMED CT) ---
+  prior_colonoscopy:
+    label: "Prior Colonoscopy Procedure"
+    resource: Procedure
+    system: "http://snomed.info/sct"
+    codes: ["73761001"]

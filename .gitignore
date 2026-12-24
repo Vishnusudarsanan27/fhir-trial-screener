@@ -1,0 +1,11 @@
+data/
+secrets/
+reports/
+.env
+frontend/.env.local
+frontend/node_modules/
+frontend/.next/
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
